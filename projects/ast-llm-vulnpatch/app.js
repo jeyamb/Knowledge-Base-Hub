@@ -15,9 +15,19 @@
     try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
   }
   function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ } }
-  var progress = load("vp-kb-progress", { read: {}, last: null });
+  // Progress is kept per course (several courses can live on one web site); reading settings are shared.
+  var KEY = "kb-" + (KB.id || "course") + "-";
+  if (KB.id === "ast-llm-vulnpatch" && localStorage.getItem(KEY + "progress") === null) {   // older builds
+    ["progress", "viva"].forEach(function (k) {
+      var old = localStorage.getItem("vp-kb-" + k); if (old !== null) localStorage.setItem(KEY + k, old);
+    });
+  }
+  var progress = load(KEY + "progress", { read: {}, last: null });
   var settings = load("vp-kb-settings", {});
-  var viva = load("vp-kb-viva", {});
+  var viva = load(KEY + "viva", {});
+  var stepCount = KB.stepCount || steps.length;
+  function label(p) { return String(p.stepLabel || p.step); }
+  var KIND = { how: "How it works", tutorial: "Tutorial", theory: "Theory", practice: "Practice" };
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -75,16 +85,16 @@
   function navLink(p, label, num) {
     var done = progress.read[p.id] ? " done" : "";
     return '<a href="#/p/' + p.id + '" data-id="' + p.id + '" class="' + done + '">' +
-      (num !== undefined ? '<span class="num">' + (progress.read[p.id] ? "✓" : num) + "</span>" : "") +
+      (num !== undefined ? '<span class="num">' + (progress.read[p.id] ? "✓" : esc(num)) + "</span>" : "") +
       "<span>" + esc(label) + "</span></a>";
   }
   function renderNav() {
     var read = steps.filter(function (p) { return progress.read[p.id]; }).length;
     var html = '<div class="nav-group"><a href="#/" data-id="home"><span class="num">⌂</span><span>Home</span></a></div>';
-    html += '<div class="nav-progress">' + read + " of " + steps.length + ' steps read<div class="bar"><span style="width:' +
+    html += '<div class="nav-progress">' + read + " of " + steps.length + ' read<div class="bar"><span style="width:' +
       Math.round(100 * read / steps.length) + '%"></span></div></div>';
     html += '<div class="nav-group"><h2>Learning path</h2>' +
-      steps.map(function (p) { return navLink(p, p.nav, p.step); }).join("") + "</div>";
+      steps.map(function (p) { return navLink(p, p.nav, label(p)); }).join("") + "</div>";
     html += '<div class="nav-group"><h2>Practise for the viva</h2>' +
       '<a href="#/practice" data-id="practice"><span class="num">?</span><span>Viva practice cards</span></a>' +
       KB.pages.filter(function (p) { return p.group === "practice"; }).map(function (p) { return navLink(p, p.nav, "Q"); }).join("") + "</div>";
@@ -183,7 +193,7 @@
     var read = steps.filter(function (p) { return progress.read[p.id]; }).length;
     var next = steps.filter(function (p) { return !progress.read[p.id]; })[0];
     var last = progress.last && byId[progress.last];
-    var hours = steps.reduce(function (n, p) { return n + (p.hours || 0); }, 0);
+    var hours = KB.hours || steps.reduce(function (n, p) { return n + (p.hours || 0); }, 0);
     var known = KB.viva.filter(function (q) { return viva[q.n] === "known"; }).length;
     var html = '<div class="page"><section class="hero"><h1>' + esc(KB.title) + "</h1><p>" + esc(KB.description) + "</p>" +
       '<div class="actions">' +
@@ -192,7 +202,7 @@
             : '<a class="btn" href="#/practice">All steps read. Practise the viva →</a>') +
       "</div></section>";
     html += '<div class="stats">' +
-      '<div class="stat"><b>' + read + " / " + steps.length + "</b><span>steps read</span></div>" +
+      '<div class="stat"><b>' + read + " / " + steps.length + "</b><span>" + (steps.length === stepCount ? "steps" : "pages of " + stepCount + " steps") + " read</span></div>" +
       '<div class="stat"><b>' + hours + " h</b><span>to study the whole path</span></div>" +
       '<div class="stat"><b>' + known + " / " + KB.viva.length + "</b><span>viva questions you know</span></div>" +
       "</div>";
@@ -200,8 +210,8 @@
       "Tutorials teach a technology; <em>How it works</em> pages follow a real action through the project's code.</p>";
     html += '<ol class="steps">' + steps.map(function (p) {
       return '<li><a href="#/p/' + p.id + '" class="' + (progress.read[p.id] ? "done" : "") + '"><span class="num">' +
-        (progress.read[p.id] ? "✓" : p.step) + '</span><span><span class="t">' + esc(p.nav) +
-        (p.kind === "how" ? ' <span class="chip">How it works</span>' : "") + '</span><span class="d">' + esc(p.able || "") +
+        (progress.read[p.id] ? "✓" : esc(label(p))) + '</span><span><span class="t">' + esc(p.nav) +
+        (p.kind !== "tutorial" && KIND[p.kind] ? ' <span class="chip">' + KIND[p.kind] + "</span>" : "") + '</span><span class="d">' + esc(p.able || "") +
         '</span></span><span class="time">' + esc(p.time || "") + "</span></a></li>";
     }).join("") + "</ol>";
     html += '<h2>Practise and look things up</h2><div class="cards">' +
@@ -215,7 +225,7 @@
     main.innerHTML = html;
     $("#reset-progress").addEventListener("click", function () {
       if (!confirm("Forget which steps you have read and your viva practice results?")) return;
-      progress = { read: {}, last: null }; viva = {}; save("vp-kb-progress", progress); save("vp-kb-viva", viva);
+      progress = { read: {}, last: null }; viva = {}; save(KEY + "progress", progress); save(KEY + "viva", viva);
       renderNav(); route();
     });
     markCurrent("home"); focusMain();
@@ -233,11 +243,11 @@
   // ---------- a page ----------
   function showPage(p, section) {
     document.title = p.nav + " · " + KB.short;
-    progress.last = p.id; save("vp-kb-progress", progress);
+    progress.last = p.id; save(KEY + "progress", progress);
     var idx = order.indexOf(p), prev = order[idx - 1], next = order[idx + 1];
     var head = '<div class="page-head">' +
-      (p.step ? '<span class="chip">Step ' + p.step + " of " + steps.length + "</span>" : "") +
-      (p.kind === "how" ? '<span class="chip">How it works</span>' : p.kind === "tutorial" ? '<span class="chip">Tutorial</span>' : "") +
+      (p.step ? '<span class="chip">Step ' + esc(label(p)) + " of " + stepCount + "</span>" : "") +
+      (KIND[p.kind] ? '<span class="chip">' + KIND[p.kind] + "</span>" : "") +
       (p.time ? '<span class="chip">' + esc(p.time) + "</span>" : "") +
       (p.level ? '<span class="chip">Level: ' + esc(p.level) + "</span>" : "") +
       (p.prereq || []).map(function (id) { return byId[id] ? '<a class="chip" href="#/p/' + id + '">First read: ' + esc(byId[id].nav) + "</a>" : ""; }).join("") +
@@ -259,7 +269,7 @@
     var toggle = $(".read-toggle");
     toggle.addEventListener("click", function () {
       if (progress.read[p.id]) delete progress.read[p.id]; else progress.read[p.id] = true;
-      save("vp-kb-progress", progress); renderNav(); markCurrent(p.id);
+      save(KEY + "progress", progress); renderNav(); markCurrent(p.id);
       if (progress.read[p.id] && next && p.step) { location.hash = "#/p/" + next.id; toast("Marked as read. On to the next step."); }
       else showPage(p);
     });
@@ -384,7 +394,7 @@
     }
     markCurrent("practice"); focusMain();
   }
-  function mark(q, how) { viva[q.n] = how; save("vp-kb-viva", viva); advance(); }
+  function mark(q, how) { viva[q.n] = how; save(KEY + "viva", viva); advance(); }
   function advance() {
     pos += 1;
     if (pos >= deck.length) { toast("End of the questions. Starting again from the first."); pos = 0; }

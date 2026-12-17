@@ -40,8 +40,9 @@ def site_facts(site: Path) -> dict:
     emails = sorted(set(m for m in EMAIL.findall(whole) if not m.endswith(("example.com", "example.org"))))
     if emails:
         raise SystemExit(f"{site}: the content mentions {', '.join(emails)}; remove personal details before publishing")
-    return {"steps": len(steps), "pages": len(content["pages"]), "viva": len(content.get("viva", [])),
-            "hours": sum(p.get("hours", 0) for p in steps)}
+    hours = content.get("hours", sum(p.get("hours", 0) for p in steps))
+    return {"steps": content.get("stepCount", len(steps)), "pages": len(content["pages"]),
+            "viva": len(content.get("viva", [])), "hours": round(hours, 1)}
 
 
 def write_lists(projects: list[dict]) -> None:

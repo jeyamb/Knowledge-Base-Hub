@@ -12,5 +12,19 @@
     "viva": 32,
     "hours": 41,
     "updated": "2026-12-18"
+  },
+  {
+    "slug": "fim-sentinel-java",
+    "title": "Real-Time File Integrity Monitoring for Critical Server Files Using Java",
+    "short": "FIM Sentinel (Java)",
+    "summary": "Watch critical server files in real time, detect every change against a SHA-256 baseline signed with HMAC, alert and report through a secure Spring Boot dashboard, and explain it all in the viva.",
+    "tech": "Java, Spring Boot, Spring Security, Thymeleaf, SQLite/JDBC, JUnit, Maven, JavaScript, Chart.js, SHA-256/HMAC, WatchService",
+    "level": "M.Sc.",
+    "domain": "Security",
+    "steps": 39,
+    "pages": 51,
+    "viva": 57,
+    "hours": 76.5,
+    "updated": "2026-12-18"
   }
 ]

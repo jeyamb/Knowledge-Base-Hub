@@ -1,8 +1,10 @@
 // Offline copy of the knowledge base. tools/build_kb_site.py fills in VERSION and FILES.
 // On install every file is saved; afterwards pages are served from that copy first, so the course works
 // with no internet and with the launcher closed. A new build has a new VERSION, so the old copy is replaced.
-var VERSION = "0cd00fc94080-hub";
-var CACHE = "vp-kb-" + VERSION;
+var VERSION = "8223f5c3c8c0-hub";
+var PREFIX = "kb-ast-llm-vulnpatch-";                 // one name per course: several courses can share one web site
+var LEGACY = "vp-kb-";                   // the name an older build of this course used, or ""
+var CACHE = PREFIX + VERSION;
 var FILES = [
   "./",
   "./app.js",
@@ -26,7 +28,9 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (names) {
-      return Promise.all(names.filter(function (n) { return n.indexOf("vp-kb-") === 0 && n !== CACHE; })
+      return Promise.all(names.filter(function (n) {
+        return n !== CACHE && (n.indexOf(PREFIX) === 0 || (LEGACY && n.indexOf(LEGACY) === 0));
+      })
         .map(function (n) { return caches.delete(n); }));
     }).then(function () { return self.clients.claim(); })
   );
