@@ -11,8 +11,8 @@ cards, and light, sepia and dark reading themes. It can be installed as an app t
 <!-- projects:start -->
 | Course | What you learn | Technologies | Size | Updated |
 |---|---|---|---|---|
-| [Hybrid AST-LLM Source Code Vulnerability Detection and Patching](projects/ast-llm-vulnpatch/index.html) | Find security flaws with AST rules, Bandit, Semgrep and Tree-sitter, have an AI judge and fix them safely, check every fix automatically, and measure the result. | Python, ast, Tree-sitter, Bandit, Semgrep, Gemini API, Ollama, CustomTkinter, difflib, ReportLab, SQLite, pytest | 19 steps, 41 h, 32 viva questions | 2026-12-18 |
-| [Real-Time File Integrity Monitoring for Critical Server Files Using Java](projects/fim-sentinel-java/index.html) | Watch critical server files in real time, detect every change against a SHA-256 baseline signed with HMAC, alert and report through a secure Spring Boot dashboard, and explain it all in the viva. | Java, Spring Boot, Spring Security, Thymeleaf, SQLite/JDBC, JUnit, Maven, JavaScript, Chart.js, SHA-256/HMAC, WatchService | 39 steps, 76.5 h, 57 viva questions | 2026-12-18 |
+| [Hybrid AST-LLM Source Code Vulnerability Detection and Patching](projects/ast-llm-vulnpatch/index.html) | Find security flaws with AST rules, Bandit, Semgrep and Tree-sitter, have an AI judge and fix them safely, check every fix automatically, and measure the result. | Python, ast, Tree-sitter, Bandit, Semgrep, Gemini API, Ollama, CustomTkinter, difflib, ReportLab, SQLite, pytest | 29 steps, 51 h, 44 viva questions | 2026-12-18 |
+| [Real-Time File Integrity Monitoring for Critical Server Files Using Java](projects/fim-sentinel-java/index.html) | Watch critical server files in real time, detect every change against a SHA-256 baseline signed with HMAC, alert and report through a secure Spring Boot dashboard, and explain it all in the viva. | Java, Spring Boot, Spring Security, Thymeleaf, SQLite/JDBC, JUnit, Maven, JavaScript, Chart.js, SHA-256/HMAC, WatchService | 41 steps, 78 h, 60 viva questions | 2026-12-18 |
 <!-- projects:end -->
 
 ## Use a course offline

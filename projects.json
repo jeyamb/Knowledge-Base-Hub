@@ -7,10 +7,10 @@
     "tech": "Python, ast, Tree-sitter, Bandit, Semgrep, Gemini API, Ollama, CustomTkinter, difflib, ReportLab, SQLite, pytest",
     "level": "M.Sc.",
     "domain": "Security",
-    "steps": 19,
-    "pages": 23,
-    "viva": 32,
-    "hours": 41,
+    "steps": 29,
+    "pages": 34,
+    "viva": 44,
+    "hours": 51,
     "updated": "2026-12-18"
   },
   {
@@ -21,10 +21,10 @@
     "tech": "Java, Spring Boot, Spring Security, Thymeleaf, SQLite/JDBC, JUnit, Maven, JavaScript, Chart.js, SHA-256/HMAC, WatchService",
     "level": "M.Sc.",
     "domain": "Security",
-    "steps": 39,
-    "pages": 51,
-    "viva": 57,
-    "hours": 76.5,
+    "steps": 41,
+    "pages": 53,
+    "viva": 60,
+    "hours": 78,
     "updated": "2026-12-18"
   }
 ]
