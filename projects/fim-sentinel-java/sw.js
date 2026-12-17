@@ -1,7 +1,7 @@
 // Offline copy of the knowledge base. tools/build_kb_site.py fills in VERSION and FILES.
 // On install every file is saved; afterwards pages are served from that copy first, so the course works
 // with no internet and with the launcher closed. A new build has a new VERSION, so the old copy is replaced.
-var VERSION = "821183b9810e-hub";
+var VERSION = "67d89330c904-hub";
 var PREFIX = "kb-fim-sentinel-java-";                 // one name per course: several courses can share one web site
 var LEGACY = "";                   // the name an older build of this course used, or ""
 var CACHE = PREFIX + VERSION;
