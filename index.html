@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>Knowledge Base Hub: project courses</title>
+<meta name="description" content="Free, offline-ready courses that teach the technologies behind student software projects and show, file by file, how each project uses them.">
+<link rel="icon" href="hub.svg" type="image/svg+xml">
+<link rel="stylesheet" href="hub.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <img src="hub.svg" alt="" width="44" height="44">
+    <div>
+      <h1>Knowledge Base Hub</h1>
+      <p>Courses that teach the technologies behind real project builds, then follow each feature through the code.</p>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="bar">
+    <input id="filter" type="search" placeholder="Filter by name or technology (for example: Python, AI, security)" aria-label="Filter the courses">
+    <span id="count" class="muted"></span>
+  </div>
+  <div id="cards" class="cards"></div>
+  <noscript><p>The list needs JavaScript. The courses are also listed in README.md.</p></noscript>
+  <section class="how">
+    <h2>How to use a course</h2>
+    <ol>
+      <li>Open a course and follow its <b>learning path</b> in order; each step says how long it takes and what you will be able to do.</li>
+      <li>Tick <b>Mark this page as read</b> as you go. Your progress stays in your own browser.</li>
+      <li>Practise with the <b>viva cards</b>: answer aloud, then compare with the model answer.</li>
+      <li>In Chrome or Edge, click <b>Install app</b> in a course to keep it on your computer. It then works with no internet.</li>
+    </ol>
+  </section>
+</main>
+<footer class="wrap muted">Each course is a static website: no account, no tracking, nothing sent anywhere.</footer>
+<script src="projects.js"></script>
+<script src="hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+:root { --bg: #f6f8fa; --card: #fff; --text: #1f2328; --muted: #59636e; --line: #d8dee4; --accent: #1f4e79; --soft: #e3edf7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1419; --card: #161c23; --text: #dbe2ea; --muted: #94a2b1; --line: #2a333d; --accent: #7fb3e6; --soft: #1b2a3a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; line-height: 1.6; }
+.wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.2rem; }
+.top { background: var(--accent); color: #fff; padding: 1.8rem 0; }
+.top .wrap { display: flex; gap: 1rem; align-items: center; }
+.top h1 { margin: 0; font-size: 1.9rem; }
+.top p { margin: .2rem 0 0; opacity: .9; }
+.muted { color: var(--muted); }
+.bar { display: flex; gap: 1rem; align-items: center; margin: 1.5rem 0 1rem; flex-wrap: wrap; }
+.bar input { flex: 1; min-width: 16rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: var(--text); font: inherit; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1rem; }
+.card { display: flex; flex-direction: column; gap: .4rem; background: var(--card); border: 1px solid var(--line); border-radius: .8rem; padding: 1.1rem 1.2rem; color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
+.card:hover, .card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+.card h2 { font-size: 1.15rem; margin: .1rem 0; line-height: 1.35; }
+.card p { margin: 0; color: var(--muted); font-size: .95rem; }
+.head { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.short { font-weight: 700; color: var(--accent); margin-right: auto; }
+.chip { font-size: .75rem; border: 1px solid var(--line); border-radius: 1rem; padding: 0 .55rem; color: var(--muted); }
+.tech { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+.tag { font-size: .78rem; background: var(--soft); color: var(--accent); border-radius: .3rem; padding: .05rem .45rem; }
+.stats { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .88rem; color: var(--muted); margin-top: .4rem; }
+.stats b { color: var(--text); }
+.open { margin-top: auto; padding-top: .6rem; font-weight: 600; color: var(--accent); }
+.how { margin: 2.5rem 0 1rem; background: var(--card); border: 1px solid var(--line); border-radius: .8rem; padding: .4rem 1.4rem 1rem; }
+footer { padding: 1rem 1.2rem 2.5rem; font-size: .9rem; }
