@@ -1,7 +1,7 @@
 // Offline copy of the knowledge base. tools/build_kb_site.py fills in VERSION and FILES.
 // On install every file is saved; afterwards pages are served from that copy first, so the course works
 // with no internet and with the launcher closed. A new build has a new VERSION, so the old copy is replaced.
-var VERSION = "0cd00fc94080";
+var VERSION = "0cd00fc94080-hub";
 var CACHE = "vp-kb-" + VERSION;
 var FILES = [
   "./",

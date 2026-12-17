@@ -31,7 +31,8 @@ python tools/add_project.py ..\Project\docs\kb_site --slug project-name --title 
     --short "Short name" --summary "One sentence: what you learn." --tech "Python, ..." --level "M.Sc." --domain "Security"
 ```
 
-It copies the course to `projects/<slug>/`, reads its size, and rewrites `projects.json`, `projects.js` and
+It copies the course to `projects/<slug>/`, adds an **All courses** link back to the hub in its top bar,
+reads its size, and rewrites `projects.json`, `projects.js` and
 the table above. Commit and push; GitHub Pages publishes it.
 
 **This repository is public.** Courses must not contain personal details: no student names, register
