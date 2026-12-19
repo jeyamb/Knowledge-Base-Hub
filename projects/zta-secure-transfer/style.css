@@ -186,3 +186,7 @@ mark { background: var(--mark); color: inherit; border-radius: .15em; }
   .page details { border: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Mock viva */
+.timer { font: 600 1.1rem/1 var(--mono, monospace); padding: .35rem .7rem; border: 1px solid var(--line); border-radius: .5rem; }
+.timer.low { color: #fff; background: #c0392b; border-color: #c0392b; }

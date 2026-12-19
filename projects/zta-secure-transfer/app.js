@@ -25,6 +25,7 @@
   var progress = load(KEY + "progress", { read: {}, last: null });
   var settings = load("vp-kb-settings", {});
   var viva = load(KEY + "viva", {});
+  var mocks = load(KEY + "mock", []);   // past mock vivas: {d, n, pct}
   var stepCount = KB.stepCount || steps.length;
   function label(p) { return String(p.stepLabel || p.step); }
   var KIND = { how: "How it works", tutorial: "Tutorial", theory: "Theory", practice: "Practice" };
@@ -97,6 +98,7 @@
       steps.map(function (p) { return navLink(p, p.nav, label(p)); }).join("") + "</div>";
     html += '<div class="nav-group"><h2>Practise for the viva</h2>' +
       '<a href="#/practice" data-id="practice"><span class="num">?</span><span>Viva practice cards</span></a>' +
+      '<a href="#/mock" data-id="mock"><span class="num">⏱</span><span>Mock viva (timed)</span></a>' +
       KB.pages.filter(function (p) { return p.group === "practice"; }).map(function (p) { return navLink(p, p.nav, "Q"); }).join("") + "</div>";
     html += '<div class="nav-group"><h2>Reference</h2>' +
       KB.pages.filter(function (p) { return p.group === "reference" || p.group === "start"; })
@@ -176,6 +178,7 @@
     if (path.indexOf("p/") === 0 && byId[path.slice(2)]) showPage(byId[path.slice(2)], section);
     else if (path.indexOf("search") === 0) showSearch(decodeURIComponent((path.split("?q=")[1] || "").replace(/\+/g, " ")));
     else if (path === "practice") showPractice();
+    else if (path === "mock") showMock();
     else showHome();
   }
   window.addEventListener("hashchange", route);
@@ -216,6 +219,7 @@
     }).join("") + "</ol>";
     html += '<h2>Practise and look things up</h2><div class="cards">' +
       '<a class="card" href="#/practice"><b>Viva practice cards</b><span>' + KB.viva.length + " questions, one at a time. Say the answer aloud, then check.</span></a>" +
+      '<a class="card" href="#/mock"><b>Mock viva (timed)</b><span>10 to 20 mixed questions against the clock, a score at the end and a list of what to revise.</span></a>' +
       KB.pages.filter(function (p) { return !p.step; }).map(function (p) {
         return '<a class="card" href="#/p/' + p.id + '"><b>' + esc(p.nav) + "</b><span>" + esc(p.blurb || "") + "</span></a>";
       }).join("") + "</div>";
@@ -225,7 +229,7 @@
     main.innerHTML = html;
     $("#reset-progress").addEventListener("click", function () {
       if (!confirm("Forget which steps you have read and your viva practice results?")) return;
-      progress = { read: {}, last: null }; viva = {}; save(KEY + "progress", progress); save(KEY + "viva", viva);
+      progress = { read: {}, last: null }; viva = {}; mocks = []; save(KEY + "progress", progress); save(KEY + "viva", viva); save(KEY + "mock", mocks);
       renderNav(); route();
     });
     markCurrent("home"); focusMain();
@@ -408,6 +412,100 @@
     else if ((e.key === "a" || e.key === "A") && after && !after.hidden) $("#again").click();
     else if (e.key === "ArrowRight" && $("#skip")) advance();
   });
+
+  // ---------- mock viva: timed, mixed topics, scored ----------
+  var mock = null, mockTimer = null, mockSize = 10, mockSecs = 120;
+  function stopTimer() { if (mockTimer) { clearInterval(mockTimer); mockTimer = null; } }
+  function pickMock(n) {
+    var bySec = {}, order = [];
+    KB.viva.forEach(function (q) { if (!bySec[q.section]) { bySec[q.section] = []; order.push(q.section); } bySec[q.section].push(q); });
+    order.forEach(function (s) { var a = bySec[s]; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } });
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = order[i]; order[i] = order[j]; order[j] = x; }
+    var out = [];
+    while (out.length < Math.min(n, KB.viva.length)) order.forEach(function (s) { if (out.length < n && bySec[s].length) out.push(bySec[s].shift()); });
+    return out;
+  }
+  function showMock() {
+    stopTimer();
+    document.title = "Mock viva · " + KB.short;
+    if (!mock) return mockSetup();
+    if (mock.pos >= mock.qs.length) return mockResult();
+    var q = mock.qs[mock.pos], left = mockSecs;
+    main.innerHTML = '<div class="page"><h1>Mock viva</h1><div class="practice-bar"><span class="score">Question ' + (mock.pos + 1) + " of " + mock.qs.length +
+      "</span><span class='spacer'></span>" + (mockSecs ? '<span class="timer" id="timer"></span>' : "") +
+      '<button class="btn small ghost" id="mock-stop" type="button">End the viva</button></div>' +
+      '<div class="flash" aria-live="polite"><span class="chip">' + esc(q.section) + '</span><p class="q">' + esc(q.q) + "</p>" +
+      '<p class="score" id="mock-hint">Answer aloud, as you would to the examiner. Then show the model answer.</p><div class="a" id="answer" hidden></div>' +
+      '<div class="flash-actions" id="before"><button class="btn" id="show" type="button">Show the model answer</button></div>' +
+      '<div class="flash-actions" id="after" hidden><span class="score">How well did you answer?</span>' +
+      '<button class="btn good" data-r="2" type="button">Fully</button><button class="btn" data-r="1" type="button">Partly</button>' +
+      '<button class="btn again" data-r="0" type="button">Could not</button></div></div>' +
+      '<p class="score">Keys: <b>Space</b> shows the answer, then <b>2</b> fully, <b>1</b> partly, <b>0</b> could not.</p></div>';
+    function reveal(timeUp) {
+      stopTimer();
+      if (timeUp) $("#mock-hint").textContent = "Time is up. Compare what you said with the model answer.";
+      renderMarkdown(q.a, $("#answer")); $("#answer").hidden = false; $("#before").hidden = true; $("#after").hidden = false;
+      $('#after [data-r="2"]').focus();
+    }
+    function tick() {
+      var el = $("#timer"); if (!el) return stopTimer();
+      el.textContent = Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2);
+      el.className = "timer" + (left <= 20 ? " low" : "");
+      if (left-- <= 0) reveal(true);
+    }
+    if (mockSecs) { tick(); mockTimer = setInterval(tick, 1000); }
+    $("#show").addEventListener("click", function () { reveal(false); });
+    document.querySelectorAll("#after [data-r]").forEach(function (b) {
+      b.addEventListener("click", function () { mock.r.push(+b.dataset.r); mock.pos += 1; showMock(); });
+    });
+    $("#mock-stop").addEventListener("click", function () { mock.qs = mock.qs.slice(0, mock.r.length); showMock(); });
+    markCurrent("mock"); focusMain();
+  }
+  function mockSetup() {
+    var past = mocks.slice(-5).reverse();
+    main.innerHTML = '<div class="page"><h1>Mock viva</h1>' +
+      "<p>A practice viva against the clock: questions from every topic, mixed, one at a time. Answer each one <b>aloud</b>, " +
+      "then compare with the model answer and rate yourself honestly. At the end you get a score and the list of questions to revise.</p>" +
+      '<div class="practice-bar"><span>Questions</span><div class="seg" role="group" aria-label="Number of questions">' +
+      [10, 15, 20].map(function (n) { return '<button data-n="' + n + '" aria-pressed="' + (n === mockSize) + '">' + n + "</button>"; }).join("") +
+      '</div><span>Time per question</span><div class="seg" role="group" aria-label="Time per question">' +
+      [[60, "1 min"], [120, "2 min"], [0, "no timer"]].map(function (s) { return '<button data-s="' + s[0] + '" aria-pressed="' + (s[0] === mockSecs) + '">' + s[1] + "</button>"; }).join("") +
+      '</div></div><p><button class="btn" id="mock-start" type="button">Start the mock viva</button></p>' +
+      (past.length ? "<h2>Your last attempts</h2><ul>" + past.map(function (m) { return "<li>" + esc(m.d) + ": " + m.n + " questions, <b>" + m.pct + "%</b></li>"; }).join("") + "</ul>" : "") +
+      "</div>";
+    document.querySelectorAll("[data-n]").forEach(function (b) { b.addEventListener("click", function () { mockSize = +b.dataset.n; mockSetup(); }); });
+    document.querySelectorAll("[data-s]").forEach(function (b) { b.addEventListener("click", function () { mockSecs = +b.dataset.s; mockSetup(); }); });
+    $("#mock-start").addEventListener("click", function () { mock = { qs: pickMock(mockSize), r: [], pos: 0 }; showMock(); });
+    markCurrent("mock"); focusMain();
+  }
+  function mockResult() {
+    var n = mock.r.length, got = mock.r.reduce(function (a, b) { return a + b; }, 0);
+    var pct = n ? Math.round(100 * got / (2 * n)) : 0;
+    var weak = mock.qs.filter(function (q, i) { return mock.r[i] < 2; });
+    if (n) {
+      weak.forEach(function (q) { viva[q.n] = "again"; });
+      mock.qs.forEach(function (q, i) { if (mock.r[i] === 2 && viva[q.n] !== "again") viva[q.n] = "known"; });
+      save(KEY + "viva", viva);
+      mocks.push({ d: new Date().toLocaleString(), n: n, pct: pct }); save(KEY + "mock", mocks);
+    }
+    var verdict = !n ? "No questions answered." : pct >= 80 ? "Ready for the viva. Keep it fresh with another round before the day."
+      : pct >= 50 ? "Nearly there. Revise the questions below, then try again." : "Revise the pages behind the questions below, then try again.";
+    main.innerHTML = '<div class="page"><h1>Mock viva: result</h1>' +
+      '<div class="stats"><div class="stat"><b>' + pct + "%</b><span>score</span></div><div class='stat'><b>" +
+      mock.r.filter(function (r) { return r === 2; }).length + " / " + n + "</b><span>answered fully</span></div></div><p>" + verdict + "</p>" +
+      (weak.length ? "<h2>Revise these</h2><p class='score'>They are marked <b>Practise again</b> in the viva practice cards.</p><ol>" +
+        weak.map(function (q) { return "<li><span class='chip'>" + esc(q.section) + "</span> " + esc(q.q) + "</li>"; }).join("") + "</ol>" : "") +
+      '<p><button class="btn" id="mock-again" type="button">Another mock viva</button> <a class="btn ghost" href="#/practice">Practice cards</a></p></div>';
+    $("#mock-again").addEventListener("click", function () { mock = null; showMock(); });
+    mock = null;
+    markCurrent("mock"); focusMain();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (currentPath() !== "mock" || /input|textarea/i.test(document.activeElement.tagName)) return;
+    if (e.key === " " && $("#show") && !$("#before").hidden) { e.preventDefault(); $("#show").click(); }
+    else if (/^[012]$/.test(e.key) && $("#after") && !$("#after").hidden) $('#after [data-r="' + e.key + '"]').click();
+  });
+  window.addEventListener("hashchange", function () { if (currentPath() !== "mock") stopTimer(); });
 
   // ---------- install and offline ----------
   var installEvent = null;

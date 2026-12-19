@@ -1,7 +1,7 @@
 // Offline copy of the knowledge base. tools/build_kb_site.py fills in VERSION and FILES.
 // On install every file is saved; afterwards pages are served from that copy first, so the course works
 // with no internet and with the launcher closed. A new build has a new VERSION, so the old copy is replaced.
-var VERSION = "fc84ebe1cd22-hub";
+var VERSION = "0045354a6737-hub";
 var PREFIX = "kb-zta-secure-transfer-";                 // one name per course: several courses can share one web site
 var LEGACY = "";                   // the name an older build of this course used, or ""
 var CACHE = PREFIX + VERSION;
