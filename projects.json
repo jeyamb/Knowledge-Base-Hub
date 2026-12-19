@@ -26,5 +26,19 @@
     "viva": 60,
     "hours": 78,
     "updated": "2026-12-18"
+  },
+  {
+    "slug": "zta-secure-transfer",
+    "title": "Zero-Trust Architecture (ZTA) Based Secure File and Data Transfer System",
+    "short": "ZTA Secure Transfer",
+    "summary": "Build a zero-trust desktop file transfer: bind accounts to a computer's hardware fingerprint, verify every request with short-lived JWTs, seal each file with AES-256 and RSA so only the receiver can open it, catch tampering with signed hashes and alert everyone, and move to a new computer with a one-time code and an administrator's approval.",
+    "tech": "Java, JavaFX, Spring Boot, MySQL/JDBC, Maven, JUnit, TLS 1.3, JWT, AES-256-GCM, RSA-OAEP/PSS, SHA-256, BCrypt, OSHI",
+    "level": "M.Sc.",
+    "domain": "Security",
+    "steps": 31,
+    "pages": 34,
+    "viva": 56,
+    "hours": 58.5,
+    "updated": "2026-12-19"
   }
 ]

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>ZTA Secure Transfer: knowledge base</title>
+<meta name="description" content="Learn the technologies and security theory behind a Zero-Trust Architecture based Secure File and Data Transfer System, follow each feature through the project's code, and practise for the viva.">
+<meta name="theme-color" content="#163a63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css?v=ca1ce2df400a">
+<script src="settings.js?v=ca1ce2df400a"></script>
+<style>.hub-link{white-space:nowrap}@media (max-width:520px){.brand span{display:none}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Show or hide the course menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="26" height="26"><span>ZTA Secure Transfer course</span></a>
+  <a class="btn small ghost hub-link" href="../../index.html" title="All courses in the Knowledge Base Hub">&larr; All courses</a>
+  <span class="spacer"></span>
+  <span class="badge" id="offline-badge" hidden>Offline</span>
+  <button class="btn small" id="install-btn" hidden>Install app</button>
+  <button class="icon-btn" id="settings-btn" aria-label="Reading settings" aria-expanded="false" aria-controls="settings">Aa</button>
+</header>
+
+<div class="settings" id="settings" hidden>
+  <div class="setting">
+    <span class="label">Theme</span>
+    <div class="seg" role="group" aria-label="Theme">
+      <button data-theme-set="light">Light</button><button data-theme-set="sepia">Sepia</button><button data-theme-set="dark">Dark</button>
+    </div>
+  </div>
+  <div class="setting">
+    <span class="label">Font</span>
+    <div class="seg" role="group" aria-label="Font">
+      <button data-font-set="sans">Sans</button><button data-font-set="serif">Serif</button>
+    </div>
+  </div>
+  <div class="setting">
+    <span class="label">Text size</span>
+    <div class="seg" role="group" aria-label="Text size">
+      <button data-size="-1" aria-label="Smaller text">A−</button><span id="size-val">100 %</span><button data-size="1" aria-label="Larger text">A+</button>
+    </div>
+  </div>
+  <div class="setting">
+    <span class="label">Line width</span>
+    <div class="seg" role="group" aria-label="Line width">
+      <button data-width-set="narrow">Narrow</button><button data-width-set="normal">Normal</button><button data-width-set="wide">Wide</button>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Course">
+    <form class="search" id="search-form" role="search">
+      <input id="search-input" type="search" placeholder="Search the course  ( / )" aria-label="Search the course" autocomplete="off">
+    </form>
+    <div id="nav"></div>
+  </nav>
+  <div class="scrim" id="scrim" hidden></div>
+  <main id="main" tabindex="-1"><noscript><p class="page">This course needs JavaScript switched on in the browser.</p></noscript></main>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/mermaid.min.js"></script>
+<script src="content.js?v=ca1ce2df400a"></script>
+<script src="app.js?v=ca1ce2df400a"></script>
+</body>
+</html>
